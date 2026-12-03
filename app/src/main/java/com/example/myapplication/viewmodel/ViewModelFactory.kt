@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.myapplication.data.AppDatabase
 import com.example.myapplication.data.RecipeRepository
+import com.example.myapplication.data.agent.AgentRepository
 
 class ViewModelFactory(
     private val context: Context,
@@ -29,6 +30,10 @@ class ViewModelFactory(
         } else if (modelClass.isAssignableFrom(SettingsViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
             return SettingsViewModel(appContext as Application) as T
+        } else if (modelClass.isAssignableFrom(AgentViewModel::class.java)) {
+            val agentRepository = AgentRepository()
+            @Suppress("UNCHECKED_CAST")
+            return AgentViewModel(agentRepository) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
