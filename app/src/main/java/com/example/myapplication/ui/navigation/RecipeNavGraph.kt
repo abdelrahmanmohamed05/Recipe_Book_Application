@@ -23,6 +23,7 @@ fun RecipeNavGraph() {
     val showBottomBar = currentRoute in listOf(
         Screen.Home.route,
         Screen.Favorites.route,
+        Screen.Assistant.route,
         Screen.Settings.route
     )
 
@@ -54,6 +55,9 @@ fun RecipeNavGraph() {
                         navController.navigate(Screen.Detail.createRoute(id))
                     }
                 )
+            }
+            composable(Screen.Assistant.route) {
+                AssistantScreen()
             }
             composable(Screen.Settings.route) {
                 SettingsScreen()

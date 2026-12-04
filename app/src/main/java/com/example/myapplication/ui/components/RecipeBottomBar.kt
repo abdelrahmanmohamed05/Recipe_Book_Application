@@ -1,6 +1,7 @@
 package com.example.myapplication.ui.components
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
@@ -20,6 +21,7 @@ fun RecipeBottomBar(navController: NavHostController) {
     val items = listOf(
         Triple(Screen.Home, "Home", Icons.Default.Home),
         Triple(Screen.Favorites, "Favorites", Icons.Default.Favorite),
+        Triple(Screen.Assistant, "Assistant", Icons.Default.Face),
         Triple(Screen.Settings, "Settings", Icons.Default.Settings)
     )
 
