@@ -36,7 +36,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -184,12 +195,90 @@ private fun ChatBubble(message: ChatMessage) {
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.widthIn(max = 300.dp)
         ) {
+            val linkColor = if (isUser) MaterialTheme.colorScheme.onPrimary
+            else MaterialTheme.colorScheme.primary
+
             Text(
-                text = message.text,
+                text = formatMarkdown(message.text, linkColor),
                 modifier = Modifier.padding(12.dp),
                 color = if (isUser) MaterialTheme.colorScheme.onPrimary
                 else MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
+    }
+}
+
+private fun formatMarkdown(input: String, linkColor: Color): AnnotatedString = buildAnnotatedString {
+    val normalized = input.lines().joinToString("\n") { line ->
+        val trimmed = line.trimStart()
+        if (trimmed.startsWith("* ")) {
+            val indent = line.substring(0, line.length - trimmed.length)
+            "$indent• ${trimmed.substring(2)}"
+        } else {
+            line
+        }
+    }
+
+    val tokenRegex = Regex("""\[([^\]]+)\]\((https?://[^\s)]+)\)|(https?://[^\s<>\[\]()]+)|\*\*(.+?)\*\*|\*(.+?)\*""")
+    var lastIndex = 0
+    for (match in tokenRegex.findAll(normalized)) {
+        if (match.range.first > lastIndex) {
+            append(normalized.substring(lastIndex, match.range.first))
+        }
+        val mdLabel = match.groups[1]?.value
+        val mdUrl = match.groups[2]?.value
+        val rawUrl = match.groups[3]?.value
+        val boldText = match.groups[4]?.value
+        val italicText = match.groups[5]?.value
+
+        when {
+            mdLabel != null && mdUrl != null -> {
+                withLink(
+                    LinkAnnotation.Url(
+                        url = mdUrl,
+                        styles = TextLinkStyles(
+                            style = SpanStyle(
+                                color = linkColor,
+                                textDecoration = TextDecoration.Underline,
+                                fontWeight = FontWeight.Medium
+                            )
+                        )
+                    )
+                ) {
+                    append(mdLabel)
+                }
+            }
+            rawUrl != null -> {
+                val cleanUrl = rawUrl.trimEnd('.', ',', ';', ':', '!', '?')
+                val trailing = rawUrl.substring(cleanUrl.length)
+                withLink(
+                    LinkAnnotation.Url(
+                        url = cleanUrl,
+                        styles = TextLinkStyles(
+                            style = SpanStyle(
+                                color = linkColor,
+                                textDecoration = TextDecoration.Underline,
+                                fontWeight = FontWeight.Medium
+                            )
+                        )
+                    )
+                ) {
+                    append(cleanUrl)
+                }
+                if (trailing.isNotEmpty()) {
+                    append(trailing)
+                }
+            }
+            boldText != null -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                append(boldText)
+            }
+            italicText != null -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
+                append(italicText)
+            }
+        }
+        lastIndex = match.range.last + 1
+    }
+    if (lastIndex < normalized.length) {
+        append(normalized.substring(lastIndex))
     }
 }

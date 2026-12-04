@@ -25,7 +25,7 @@ data class AgentUiState(
 )
 
 class AgentViewModel(
-    private val agentRepository: AgentRepository = AgentRepository(),
+    private val agentRepository: AgentRepository,
     val confirmation: ConfirmationManager = ConfirmationManager()
 ) : ViewModel() {
 

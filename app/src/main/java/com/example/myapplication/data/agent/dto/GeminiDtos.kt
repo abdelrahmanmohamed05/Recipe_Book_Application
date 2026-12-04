@@ -1,33 +1,20 @@
 package com.example.myapplication.data.agent.dto
 
-data class InteractionRequest(
-    val model: String = "gemini-3.5-flash-lite",
-    val input: List<ContentDto>,
-    val tools: List<ToolDto>? = null
+import com.google.gson.annotations.SerializedName
+
+data class GenerateContentRequest(
+    @SerializedName("system_instruction")
+    val systemInstruction: SystemInstructionDto? = null,
+    val contents: List<ContentDto>,
+    val tools: List<ToolDeclarationsDto>? = null
 )
 
-data class ContentDto(
-    val role: String, // "user" or "model"
+data class SystemInstructionDto(
     val parts: List<PartDto>
 )
 
-data class PartDto(
-    val text: String? = null,
-    val functionCall: FunctionCallDto? = null,
-    val functionResponse: FunctionResponseDto? = null
-)
-
-data class FunctionCallDto(
-    val name: String,
-    val args: Map<String, Any>? = null
-)
-
-data class FunctionResponseDto(
-    val name: String,
-    val response: Map<String, Any>? = null
-)
-
-data class ToolDto(
+data class ToolDeclarationsDto(
+    @SerializedName("function_declarations")
     val functionDeclarations: List<FunctionDeclarationDto>
 )
 
@@ -37,11 +24,25 @@ data class FunctionDeclarationDto(
     val parameters: Map<String, Any>? = null
 )
 
-data class InteractionResponse(
-    val output: List<ContentDto>? = null,
-    val error: ErrorDto? = null
+data class ContentDto(
+    val role: String, // "user" or "model"
+    val parts: List<PartDto>
 )
 
-data class ErrorDto(
-    val message: String
+data class PartDto(
+    val text: String? = null,
+    val functionCall: FunctionCallDto? = null
+)
+
+data class FunctionCallDto(
+    val name: String,
+    val args: Map<String, Any>? = null
+)
+
+data class GenerateContentResponse(
+    val candidates: List<CandidateDto>?
+)
+
+data class CandidateDto(
+    val content: ContentDto?
 )

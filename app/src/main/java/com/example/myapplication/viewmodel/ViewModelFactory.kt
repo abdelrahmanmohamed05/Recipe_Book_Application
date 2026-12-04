@@ -9,7 +9,7 @@ import com.example.myapplication.data.RecipeRepository
 import com.example.myapplication.data.agent.AgentLoop
 import com.example.myapplication.data.agent.AgentRepository
 import com.example.myapplication.data.agent.ConfirmationManager
-import com.example.myapplication.data.agent.LlmClientProvider
+import com.example.myapplication.data.agent.GeminiLlmClient
 import com.example.myapplication.data.agent.RecipeToolExecutor
 
 class ViewModelFactory(
@@ -39,7 +39,7 @@ class ViewModelFactory(
             val recipeRepository = RecipeRepository(AppDatabase.getInstance(appContext))
             val toolExecutor = RecipeToolExecutor(recipeRepository, confirmation)
             val agentRepository = AgentRepository(
-                AgentLoop(LlmClientProvider.getClient(), toolExecutor)
+                AgentLoop(GeminiLlmClient(), toolExecutor)
             )
             @Suppress("UNCHECKED_CAST")
             return AgentViewModel(agentRepository, confirmation) as T

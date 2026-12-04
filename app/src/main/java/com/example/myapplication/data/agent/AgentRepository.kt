@@ -1,10 +1,7 @@
 package com.example.myapplication.data.agent
 
 class AgentRepository(
-    private val agentLoop: AgentLoop = AgentLoop(
-        llmClient = LlmClientProvider.getClient(),
-        toolExecutor = StubToolExecutor()
-    ),
+    private val agentLoop: AgentLoop,
     private val maxHistorySize: Int = 20
 ) {
     private val history = mutableListOf<LlmMessage>()
