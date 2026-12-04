@@ -6,7 +6,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.myapplication.data.AppDatabase
 import com.example.myapplication.data.RecipeRepository
+import com.example.myapplication.data.agent.AgentLoop
 import com.example.myapplication.data.agent.AgentRepository
+import com.example.myapplication.data.agent.ConfirmationManager
+import com.example.myapplication.data.agent.LlmClientProvider
+import com.example.myapplication.data.agent.RecipeToolExecutor
 
 class ViewModelFactory(
     private val context: Context,
@@ -31,9 +35,14 @@ class ViewModelFactory(
             @Suppress("UNCHECKED_CAST")
             return SettingsViewModel(appContext as Application) as T
         } else if (modelClass.isAssignableFrom(AgentViewModel::class.java)) {
-            val agentRepository = AgentRepository()
+            val confirmation = ConfirmationManager()
+            val recipeRepository = RecipeRepository(AppDatabase.getInstance(appContext))
+            val toolExecutor = RecipeToolExecutor(recipeRepository, confirmation)
+            val agentRepository = AgentRepository(
+                AgentLoop(LlmClientProvider.getClient(), toolExecutor)
+            )
             @Suppress("UNCHECKED_CAST")
-            return AgentViewModel(agentRepository) as T
+            return AgentViewModel(agentRepository, confirmation) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }

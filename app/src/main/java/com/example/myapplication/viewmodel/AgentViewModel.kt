@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.agent.AgentRepository
 import com.example.myapplication.data.agent.AgentResponse
+import com.example.myapplication.data.agent.ConfirmationManager
 import com.example.myapplication.data.agent.ErrorType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +25,8 @@ data class AgentUiState(
 )
 
 class AgentViewModel(
-    private val agentRepository: AgentRepository = AgentRepository()
+    private val agentRepository: AgentRepository = AgentRepository(),
+    val confirmation: ConfirmationManager = ConfirmationManager()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AgentUiState())
