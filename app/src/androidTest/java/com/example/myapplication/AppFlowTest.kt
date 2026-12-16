@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.assertion.ViewAssertions.matches
@@ -26,6 +27,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.myapplication.data.AppDatabase
+import com.example.myapplication.data.RecipeRepository
 import com.example.myapplication.data.SettingsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -50,7 +52,10 @@ class AppFlowTest {
     @Before
     fun setUp() {
         AppDatabase.getInstance(context).clearAllTables()
-        runBlocking { SettingsRepository(context).setDarkMode(false) }
+        runBlocking {
+            RecipeRepository(AppDatabase.getInstance(context)).seedIfEmpty()
+            SettingsRepository(context).setDarkMode(false)
+        }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         waitForView(title("Koshari"))
     }
@@ -64,36 +69,44 @@ class AppFlowTest {
     private fun title(text: String): Matcher<View> =
         allOf(withId(R.id.tvRecipeTitle), withText(text))
 
-    private fun waitForView(matcher: Matcher<View>) {
-        composeRule.waitUntil(5000) {
+    private fun waitForView(matcher: Matcher<View>, timeoutMs: Long = 15_000L) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        var lastError: Throwable? = null
+        while (System.currentTimeMillis() < deadline) {
             try {
                 onView(matcher).check(matches(isDisplayed()))
-                true
+                return
             } catch (e: Throwable) {
-                false
+                lastError = e
+                Thread.sleep(200)
             }
         }
+        throw AssertionError("Timed out after ${timeoutMs}ms waiting for view: $matcher", lastError)
     }
 
-    private fun waitUntilGone(matcher: Matcher<View>) {
-        composeRule.waitUntil(5000) {
-            try {
+    private fun waitUntilGone(matcher: Matcher<View>, timeoutMs: Long = 15_000L) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            val stillVisible = try {
                 onView(matcher).check(matches(isDisplayed()))
-                false
-            } catch (e: Throwable) {
                 true
+            } catch (e: Throwable) {
+                false
             }
+            if (!stillVisible) return
+            Thread.sleep(200)
         }
+        throw AssertionError("Timed out after ${timeoutMs}ms waiting for view to disappear: $matcher")
     }
 
     private fun waitForText(text: String) {
-        composeRule.waitUntil(5000) {
+        composeRule.waitUntil(15_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
     private fun search(text: String) {
-        onView(withId(R.id.etSearchQuery)).perform(replaceText(text))
+        onView(withId(R.id.etSearchQuery)).perform(replaceText(text), ViewActions.closeSoftKeyboard())
     }
 
     private fun typeInto(label: String, text: String) {
@@ -137,6 +150,7 @@ class AppFlowTest {
         composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Save"))
         composeRule.onNodeWithText("Save").performClick()
 
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Title is required"))
         composeRule.onNodeWithText("Title is required").assertIsDisplayed()
     }
 

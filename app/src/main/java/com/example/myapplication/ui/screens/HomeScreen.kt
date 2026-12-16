@@ -39,8 +39,6 @@ fun HomeScreen(
         )
     }
 
-    adapter.submitList(recipes)
-
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = { context ->
@@ -67,6 +65,8 @@ fun HomeScreen(
             view
         },
         update = { view ->
+            adapter.submitList(recipes)
+
             val layoutEmpty = view.findViewById<View>(R.id.layoutEmptyState)
             if (recipes.isEmpty()) {
                 layoutEmpty?.visibility = View.VISIBLE
