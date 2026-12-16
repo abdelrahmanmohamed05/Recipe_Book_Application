@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'screens/add_edit/recipe_form_screen.dart';
+import 'screens/detail/recipe_detail_screen.dart';
 import 'screens/favorites/favorites_screen.dart';
 import 'screens/home/home_screen.dart';
+import 'screens/settings/settings_screen.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/home',
@@ -62,20 +65,22 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: '/settings',
-          builder: (context, state) => const _SettingsPlaceholder(),
+          builder: (context, state) => const SettingsScreen(),
         ),
         GoRoute(
           path: '/detail/:id',
           builder: (context, state) {
             final id = int.tryParse(state.pathParameters['id'] ?? '');
-            return _DetailPlaceholder(id: id);
+            return id == null
+                ? const _InvalidRouteScreen()
+                : RecipeDetailScreen(recipeId: id);
           },
         ),
         GoRoute(
           path: '/addEdit',
           builder: (context, state) {
             final id = int.tryParse(state.uri.queryParameters['id'] ?? '');
-            return _AddEditPlaceholder(id: id);
+            return RecipeFormScreen(recipeId: id);
           },
         ),
       ],
@@ -83,42 +88,11 @@ final appRouter = GoRouter(
   ],
 );
 
-class _SettingsPlaceholder extends StatelessWidget {
-  const _SettingsPlaceholder();
+class _InvalidRouteScreen extends StatelessWidget {
+  const _InvalidRouteScreen();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
-      body: const Center(child: Text('Settings placeholder')),
-    );
-  }
-}
-
-class _DetailPlaceholder extends StatelessWidget {
-  final int? id;
-
-  const _DetailPlaceholder({required this.id});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Recipe Detail')),
-      body: Center(child: Text('Detail placeholder for recipe $id')),
-    );
-  }
-}
-
-class _AddEditPlaceholder extends StatelessWidget {
-  final int? id;
-
-  const _AddEditPlaceholder({required this.id});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(id == null ? 'Add Recipe' : 'Edit Recipe')),
-      body: const Center(child: Text('Add/Edit placeholder')),
-    );
+    return const Scaffold(body: Center(child: Text('Invalid recipe route')));
   }
 }

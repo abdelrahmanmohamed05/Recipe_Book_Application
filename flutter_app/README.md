@@ -1,17 +1,26 @@
-# recipe_book_flutter
+# Recipe Book Flutter
 
-A new Flutter project.
+## Requirements
 
-## Getting Started
+- Flutter SDK with Dart 3.12.2 or newer
+- Android Studio or Xcode for a device or emulator
 
-This project is a starting point for a Flutter application.
+## Run
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+cd flutter_app
+flutter pub get
+flutter run
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Test and build
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter test
+flutter build apk
+```
+
+The app includes recipe browsing and favorites, recipe detail with sharing and
+delete confirmation, add/edit with ingredient and step rows, and persistent
+light/dark mode settings. Recipe fields, ingredients, steps, prep time, and
+servings are stored in the local SQLite database.
