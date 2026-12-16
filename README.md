@@ -1,4 +1,5 @@
 # 🍳 Recipe Book Application
+[![Android CI](https://github.com/abdelrahmanmohamed05/Recipe_Book_Application/actions/workflows/android.yml/badge.svg)](https://github.com/abdelrahmanmohamed05/Recipe_Book_Application/actions/workflows/android.yml)
 
 A comprehensive, full-featured Android Recipe Management application designed and developed collaboratively. The project employs a robust **Hybrid UI approach** combining modern **Jetpack Compose** and **XML Layout Views (RecyclerView, MaterialCardView, ConstraintLayout)**, powered by **Room Database**, **DataStore Preferences**, and **Kotlin Coroutines / Flow** under a clean **MVVM architecture**.
 
@@ -65,3 +66,46 @@ com.example.myapplication/
 - Developed collaboratively using daily task breakdowns and modular contributions.
 - Hybrid integration allowing seamless interoperation between XML-based views and Jetpack Compose destinations.
 - Fully tested and built successfully (`app:assembleDebug`).
+
+
+## Phase II
+
+### AI assistant (agentic support)
+
+The Assistant tab lets you talk to an LLM (Gemini) that can search, add, edit, delete and favorite recipes for you.
+Deleting or overwriting data asks for confirmation first.
+
+To use it, add your own key to `local.properties` (this file is not committed):
+
+```
+GEMINI_API_KEY=your_key_here
+```
+
+### Flutter version
+A Flutter version of the app lives in the `flutter_app` folder. See `flutter_app/README.md` for how to run it.
+
+```
+cd flutter_app
+flutter pub get
+flutter run
+```
+
+### Tests
+Unit tests (run on the computer):
+
+```
+./gradlew testDebugUnitTest
+```
+
+Instrumented tests (need an emulator or a phone):
+
+```
+./gradlew connectedDebugAndroidTest
+```
+
+- `RecipeDaoTest` checks the Room database: insert, read, update, delete, search, favorites and the recipe/ingredient/step relation.
+- `AppFlowTest` clicks through the app: add a recipe, search, favorite, open details, delete and turn on dark mode.
+
+### Continuous integration
+Every push runs `.github/workflows/android.yml`, which builds the app, runs the unit tests and compiles the instrumented tests.
+Pull requests into `master` should only be merged when the badge at the top is green.
